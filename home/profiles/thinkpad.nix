@@ -8,7 +8,15 @@
   home.username = username;
   home.homeDirectory = "/home/${username}";
 
-  home.stateVersion = "26.05";
+  home.stateVersion = "26.11";
+
+  # Fcitx5 already starts through the system-provided user service.
+  xdg.configFile."autostart/org.fcitx.Fcitx5.desktop".text = ''
+    [Desktop Entry]
+    Type=Application
+    Name=Fcitx 5
+    Hidden=true
+  '';
 
   xdg.configFile."fcitx5/profile".text = ''
     [Groups/0]

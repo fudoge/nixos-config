@@ -6,7 +6,7 @@
 }: let
   assets = "${config.programs.wlogout.package}/share/wlogout/icons";
   caelestia = "${config.programs.caelestia.cli.package}/bin/caelestia";
-  hyprctl = "${pkgs.hyprland}/bin/hyprctl";
+  uwsm = lib.getExe pkgs.uwsm;
   systemctl = "${pkgs.systemd}/bin/systemctl";
   caelestiaLock = pkgs.writeShellScriptBin "caelestia-lock" ''
     set -euo pipefail
@@ -48,7 +48,7 @@ in {
       }
       {
         label = "logout";
-        action = "${hyprctl} dispatch exit";
+        action = "${uwsm} stop";
         text = "Logout";
         keybind = "e";
       }

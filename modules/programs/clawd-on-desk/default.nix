@@ -5,11 +5,11 @@
 }: let
   clawd-on-desk = pkgs.appimageTools.wrapType2 rec {
     pname = "clawd-on-desk";
-    version = "1.1.0";
+    version = "1.7.0";
 
     src = pkgs.fetchurl {
       url = "https://github.com/rullerzhou-afk/clawd-on-desk/releases/download/v${version}/Clawd-on-Desk-${version}-x86_64.AppImage";
-      hash = "sha256-wPzWzeAo+0CBa5807C77w47CqBaiQOO241DCnrtmtn4=";
+      hash = "sha256-NSBHf9UJlm1s2j7QIMzi76PQo4raQlhsPfeZA1jkIYM=";
     };
   };
 in {

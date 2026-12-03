@@ -114,7 +114,7 @@
     };
   };
   hardware.logitech.wireless.enable = true;
-  hardware.logitech.wireless.enableGraphical = true;
+  programs.solaar.enable = true;
 
   # Enable sound.
   # services.pulseaudio.enable = true;
@@ -128,7 +128,6 @@
       enable = true;
       support32Bit = true;
     };
-    jack.enable = true;
   };
   security.rtkit.enable = true;
   services.pulseaudio.enable = false;
@@ -189,6 +188,35 @@
   nixpkgs.config.allowUnfreePredicate = pkg:
     builtins.elem (lib.getName pkg) ["corefonts"];
 
+  # 26.11 dropped the packaged theme along with its GTK 2 engine.
+  nixpkgs.overlays = [
+    (final: _prev: {
+      rose-pine-gtk-theme = final.stdenvNoCC.mkDerivation (finalAttrs: {
+        pname = "rose-pine-gtk-theme";
+        version = "2.2.0";
+
+        src = final.fetchFromGitHub {
+          owner = "rose-pine";
+          repo = "gtk";
+          tag = "v${finalAttrs.version}";
+          hash = "sha256-vCWs+TOVURl18EdbJr5QAHfB+JX9lYJ3TPO6IklKeFE=";
+        };
+
+        dontBuild = true;
+        installPhase = ''
+          runHook preInstall
+          for theme in rose-pine rose-pine-dawn rose-pine-moon; do
+            themeDir="$out/share/themes/$theme"
+            mkdir -p "$themeDir/gtk-4.0"
+            cp -r "gtk3/$theme-gtk/"{assets,gtk-3.0,gtk-3.20,index.theme} "$themeDir/"
+            cp "gtk4/$theme.css" "$themeDir/gtk-4.0/gtk.css"
+          done
+          runHook postInstall
+        '';
+      });
+    })
+  ];
+
   programs.hyprland = {
     enable = true;
     xwayland.enable = true;
@@ -222,7 +250,6 @@
     QT_IM_MODULE = "fcitx";
     XMODIFIERS = "@im=fcitx";
     SDL_IM_MODULE = "fcitx";
-    XDG_CURRENT_DESKTOP = "Hyprland";
   };
 
   # List packages installed in system profile.
@@ -245,9 +272,6 @@
     termdown
     tomato-c
 
-    # hypr
-    hyprpolkitagent
-
     # audio
     pavucontrol
     crosspipe
@@ -255,12 +279,17 @@
     easyeffects
     pamixer
     playerctl
+    (linkFarm "pipewire-pw-jack" [
+      {
+        name = "bin/pw-jack";
+        path = lib.getExe' config.services.pipewire.package.jack "pw-jack";
+      }
+    ])
 
     # gui apps
     spotify
     vivaldi
-    # Electron 43.8.3 leaves the Obsidian renderer blank.
-    (obsidian.override {electron = electron_44;})
+    obsidian
     kdePackages.dolphin
     thunar
     rose-pine-gtk-theme
@@ -270,7 +299,7 @@
     rose-pine-kvantum
     onlyoffice-desktopeditors
     obs-studio
-    antigravity
+    antigravity-ide
     slack
     wine-wayland
     winetricks
@@ -338,5 +367,5 @@
   # and migrated your data accordingly.
   #
   # For more information, see `man configuration.nix` or https://nixos.org/manual/nixos/stable/options#opt-system.stateVersion .
-  system.stateVersion = "26.05"; # Did you read the comment?
+  system.stateVersion = "26.11";
 }

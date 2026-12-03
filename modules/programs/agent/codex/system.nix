@@ -37,7 +37,7 @@ in {
             args = ["stdio"];
           };
         }
-        // lib.optionalAttrs pkgs.stdenv.isLinux {
+        // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
           nixos = {
             command = "${pkgs.uv}/bin/uvx";
             args = ["mcp-nixos"];

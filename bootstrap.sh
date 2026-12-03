@@ -54,7 +54,7 @@ if [[ $(uname -s) == Darwin ]]; then
   else
     # First activation, before darwin-rebuild is installed in the system profile.
     sudo -H /bin/zsh -lc \
-      'ulimit -Sn 16384 && exec nix run nix-darwin/nix-darwin-26.05#darwin-rebuild -- switch --flake "$1"' \
+      'ulimit -Sn 16384 && exec nix run github:nix-darwin/nix-darwin/nix-darwin-26.11#darwin-rebuild -- switch --flake "$1"' \
       _ "$flake_ref"
   fi
   exit

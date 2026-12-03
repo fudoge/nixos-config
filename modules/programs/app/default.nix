@@ -22,6 +22,7 @@ in {
 
   home.packages = [
     unstable.chatgpt
+    unstable.opencode-desktop
     (lib.hiPrio chatgptWithIme)
   ];
 }

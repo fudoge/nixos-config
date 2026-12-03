@@ -8,24 +8,13 @@
   startHyprland = lib.getExe' hyprland "start-hyprland";
   hyprctl = lib.getExe' hyprland "hyprctl";
   dbusRunSession = lib.getExe' pkgs.dbus "dbus-run-session";
-  uwsm = lib.getExe pkgs.uwsm;
-
-  hyprlandUwsmSession = pkgs.writeTextFile {
-    name = "hyprland-uwsm-session";
-    destination = "/share/wayland-sessions/hyprland-uwsm.desktop";
-    text = ''
-      [Desktop Entry]
-      Name=Hyprland (UWSM)
-      Comment=Hyprland compositor managed by UWSM
-      Exec=${uwsm} start -F -- /run/current-system/sw/bin/start-hyprland
-      Type=Application
-      DesktopNames=Hyprland
-      Keywords=tiling;wayland;compositor;
-    '';
-    derivationArgs = {
+  hyprlandUwsmSession =
+    pkgs.runCommand "hyprland-uwsm-session" {
       passthru.providedSessions = ["hyprland-uwsm"];
-    };
-  };
+    } ''
+      mkdir -p "$out/share/wayland-sessions"
+      ln -s ${hyprland}/share/wayland-sessions/hyprland-uwsm.desktop "$out/share/wayland-sessions/"
+    '';
 
   regreetSession = pkgs.writeShellScript "regreet-session" ''
     export GDK_BACKEND=wayland
@@ -33,7 +22,7 @@
     export XDG_CURRENT_DESKTOP=Hyprland
 
     ${pkgs.regreet}/bin/regreet --config /etc/greetd/regreet.toml
-    ${hyprctl} dispatch exit
+    ${hyprctl} dispatch 'hl.dsp.exit()'
   '';
 in {
   programs.hyprland = {
@@ -49,22 +38,26 @@ in {
     enable = true;
     settings = {
       default_session = {
-        command = "${dbusRunSession} ${startHyprland} -- -c /etc/greetd/hyprland.conf";
+        command = "${dbusRunSession} ${startHyprland} -- -c /etc/greetd/hyprland.lua";
         user = "greeter";
       };
     };
   };
 
-  environment.etc."greetd/hyprland.conf".text = ''
-    monitor = ,preferred,auto,1
+  environment.etc."greetd/hyprland.lua".text = ''
+    hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
 
-    exec-once = ${regreetSession}
+    hl.on("hyprland.start", function()
+      hl.exec_cmd("${regreetSession}")
+    end)
 
-    misc {
-      disable_hyprland_logo = true
-      disable_splash_rendering = true
-      disable_hyprland_guiutils_check = true
-    }
+    hl.config({
+      misc = {
+        disable_hyprland_logo = true,
+        disable_splash_rendering = true,
+        disable_hyprland_guiutils_check = true,
+      },
+    })
   '';
 
   environment.etc."greetd/regreet.toml".text = ''

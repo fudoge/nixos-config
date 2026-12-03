@@ -223,7 +223,10 @@ in {
       rclone
     ]
     ++ lib.optionals (gws != null) [
-      gws
+      (gws.overrideAttrs {
+        # Match the upstream dependencies using the current stdenv platform API.
+        buildInputs = lib.optionals isLinux [pkgs.libsecret] ++ lib.optionals isDarwin [pkgs.libiconv pkgs.apple-sdk];
+      })
     ];
 
   gtk = lib.mkIf (isLinux && cfg.withGui) {
@@ -236,6 +239,7 @@ in {
       name = "Bibata-Modern-Classic";
       package = pkgs.bibata-cursors;
     };
+    gtk2.theme = null;
     gtk3.extraConfig = {
       "gtk-cursor-theme-name" = "Bibata-Modern-Classic";
     };

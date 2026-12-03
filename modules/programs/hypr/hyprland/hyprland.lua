@@ -15,42 +15,18 @@ local mainMod = "SUPER"
 -- Monitors
 ----------------
 hl.monitor({
-  output = "eDP-1",
-  mode = "preferred",
-  position = "auto",
-  scale = 1,
-})
-
-hl.monitor({
   output = "",
   mode = "preferred",
   position = "auto",
-  scale = 1.0,
+  scale = 1,
 })
 
 ----------------
 -- Autostart
 ----------------
 hl.on("hyprland.start", function()
-  hl.exec_cmd("hyprpanel")
-  hl.exec_cmd("hyprpolkitagent")
-  hl.exec_cmd("wl-paste --watch cliphist store")
-  hl.exec_cmd("blueman-applet")
-  hl.exec_cmd("~/.local/bin/hypr-monitor-autoset.sh")
-  hl.exec_cmd("~/.local/bin/hypr-monitor-listen.sh")
   hl.exec_cmd("hyprctl setcursor Bibata-Modern-Ice 24")
 end)
-
-----------------
--- Environment
-----------------
-hl.env("XCURSOR_SIZE", "24")
-hl.env("HYPRCURSOR_SIZE", "24")
-hl.env("QT_IM_MODULE", "fcitx")
-hl.env("XMODIFIERS", "@im=fcitx")
-hl.env("SDL_IM_MODULE", "fcitx")
-hl.env("QT_STYLE_OVERRIDE", "kvantum-dark")
-hl.env("QS_ICON_THEME", "Adwaita")
 
 ----------------
 -- Config
@@ -80,14 +56,14 @@ hl.config({
 ----------------
 hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd(terminal))
 hl.bind(mainMod .. " + Q", hl.dsp.window.close())
-hl.bind(mainMod .. " + M", hl.dsp.exit())
+hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("uwsm stop"))
 hl.bind(mainMod .. " + Space", hl.dsp.exec_cmd("caelestia shell drawers toggle launcher"))
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
-hl.bind(mainMod .. " + D", hl.dsp.exec_cmd("ghostty -e yazi"))
+hl.bind(mainMod .. " + D", hl.dsp.exec_cmd("uwsm app -- ghostty -e yazi"))
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(
   mainMod .. " + L",
-  hl.dsp.exec_cmd("wlogout --buttons-per-row 3 --column-spacing 24 --row-spacing 24 --margin 260")
+  hl.dsp.exec_cmd("uwsm app -- wlogout --buttons-per-row 3 --column-spacing 24 --row-spacing 24 --margin 260")
 )
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }))
 hl.bind(mainMod .. " + C", hl.dsp.window.move({ workspace = "special" }))

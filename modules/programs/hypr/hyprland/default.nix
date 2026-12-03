@@ -18,20 +18,23 @@
       (builtins.readFile ./hyprland.lua);
   };
 
-  xdg.configFile = {
-    "hypr/custom/rules.lua".source = ./rules.lua;
+  services.hyprpolkitagent.enable = true;
+  systemd.user.services.hyprpolkitagent.Service.Restart = "on-failure";
+
+  services.cliphist = {
+    enable = true;
+    # The generic watcher already handles the clipboard's preferred MIME type.
+    allowImages = false;
+    extraOptions = [];
   };
 
-  home.file = {
-    ".local/bin/hypr-monitor-autoset.sh" = {
-      source = ../../../../scripts/hypr-monitor-autoset.sh;
-      executable = true;
-      force = true;
-    };
-    ".local/bin/hypr-monitor-listen.sh" = {
-      source = ../../../../scripts/hypr-monitor-listen.sh;
-      executable = true;
-      force = true;
-    };
+  xdg.configFile = {
+    "hypr/custom/rules.lua".source = ./rules.lua;
+    "uwsm/env-hyprland".text = ''
+      export XCURSOR_SIZE=${toString config.home.pointerCursor.size}
+      export HYPRCURSOR_SIZE=${toString config.home.pointerCursor.size}
+      export QT_STYLE_OVERRIDE=kvantum-dark
+      export QS_ICON_THEME=Adwaita
+    '';
   };
 }
