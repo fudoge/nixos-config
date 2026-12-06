@@ -317,6 +317,7 @@
     audacity
     gimp
     jetbrains.idea
+    kftray
 
     # YubiKey management (GUI and ykman CLI)
     yubioath-flutter
