@@ -77,6 +77,9 @@ hl.bind("SHIFT + Print", hl.dsp.exec_cmd("~/.local/bin/screenshot-screen.sh"))
 hl.bind(mainMod .. " + SHIFT + S", hl.dsp.exec_cmd("~/.local/bin/screenshot-area.sh"))
 hl.bind(mainMod .. " + SHIFT + F", hl.dsp.exec_cmd("~/.local/bin/screenshot-screen.sh"))
 
+-- Color picker
+hl.bind(mainMod .. " + SHIFT + C", hl.dsp.exec_cmd("hyprpicker --autocopy"))
+
 -- Switch workspace
 for i = 1, 10 do
   local key = i % 10

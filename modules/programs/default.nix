@@ -206,6 +206,7 @@ in {
     ]
     ++ lib.optionals (isLinux && cfg.withHyprland) [
       hyprland
+      hyprpicker
     ]
     ++ lib.optionals (isLinux && cfg.withGui) [
       # image/pdf rendering and preview helpers
