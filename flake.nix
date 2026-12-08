@@ -28,6 +28,7 @@
     };
 
     # Extras
+    claude-desktop.url = "github:danielbodart/claude-desktop";
     catppuccin = {
       url = "github:catppuccin/nix";
       inputs.nixpkgs.follows = "nixpkgs";
