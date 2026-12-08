@@ -196,6 +196,17 @@
 
           ./hosts/thinkpad/configuration.nix
 
+          inputs.claude-desktop.nixosModules.default
+          {
+            programs.claude-desktop = {
+              enable = true;
+              cowork = {
+                enable = true;
+                users = [username];
+              };
+            };
+          }
+
           home-manager.nixosModules.home-manager
           {
             home-manager.useGlobalPkgs = true;

@@ -1,9 +1,4 @@
-{
-  inputs,
-  pkgs,
-  username,
-  ...
-}: {
+{username, ...}: {
   imports = [
     ../../modules/programs
     ../../modules/programs/app/opendisplay
@@ -12,7 +7,6 @@
 
   home.username = username;
   home.homeDirectory = "/home/${username}";
-  home.packages = [inputs.claude-desktop.packages.${pkgs.stdenv.hostPlatform.system}.default];
 
   home.stateVersion = "26.11";
 
