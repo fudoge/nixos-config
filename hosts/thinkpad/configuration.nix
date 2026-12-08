@@ -289,8 +289,7 @@
     # gui apps
     spotify
     vivaldi
-    # Electron 44.11.5 and 45.4.x crash when opening vaults (nixpkgs#594743).
-    (obsidian.override {electron = electron_43;})
+    obsidian
     kdePackages.dolphin
     thunar
     rose-pine-gtk-theme
