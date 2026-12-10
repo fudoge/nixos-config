@@ -1,8 +1,8 @@
-{...}: {
+{lib, ...}: {
   programs = {
     btop = {
       enable = true;
-      settings.color_theme = "rose-pine";
+      settings.color_theme = lib.mkDefault "rose-pine";
       themes.rose-pine = ./rose-pine.theme;
     };
 

@@ -12,10 +12,11 @@
   home.stateVersion = "26.11";
 
   catppuccin.autoEnable = false;
+  programs.btop.settings.color_theme = "caelestia";
 
   # Select Dynamic in the Caelestia launcher to use the wallpaper palette.
   programs.caelestia.cli.settings.theme = {
-    enableBtop = false;
+    enableBtop = true;
     enableCava = false;
     enableChromium = false;
     enableDiscord = true;
