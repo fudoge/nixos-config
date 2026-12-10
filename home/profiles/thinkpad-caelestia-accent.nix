@@ -88,8 +88,11 @@
             | .themes[0].style |= (
                 .["border.focused"] = $accent
                 | .["border.selected"] = $accent
-                | .["tab.active_background"] = ($accent + "24")
-                | .["element.selected"] = ($accent + "24")
+                | .["tab.active_background"] = ($accent + "45")
+                | .["element.selected"] = ($accent + "3d")
+                | .["panel.focused_border"] = ($accent + "b3")
+                | .["pane.focused_border"] = ($accent + "b3")
+                | .["status_bar.background"] = ($accent + "1f")
                 | .players[0].selection = ($accent + "38")
               )
           end
