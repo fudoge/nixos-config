@@ -10,6 +10,26 @@
 
   home.stateVersion = "26.11";
 
+  catppuccin.autoEnable = false;
+
+  # Select Dynamic in the Caelestia launcher to preview the wallpaper palette in the shell.
+  programs.caelestia.cli.settings.theme = {
+    enableBtop = false;
+    enableCava = false;
+    enableChromium = false;
+    enableDiscord = false;
+    enableFuzzel = false;
+    enableHtop = false;
+    enableHypr = false;
+    enableNvtop = false;
+    enablePandora = false;
+    enableQt = false;
+    enableSpicetify = false;
+    enableTerm = false;
+    enableWarp = false;
+    enableZed = false;
+  };
+
   # Fcitx5 already starts through the system-provided user service.
   xdg.configFile."autostart/org.fcitx.Fcitx5.desktop".text = ''
     [Desktop Entry]

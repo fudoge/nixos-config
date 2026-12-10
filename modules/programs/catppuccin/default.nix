@@ -5,7 +5,7 @@
   ...
 }: {
   catppuccin = {
-    autoEnable = true;
+    autoEnable = lib.mkDefault true;
     enable = true;
     flavor = "frappe";
 
