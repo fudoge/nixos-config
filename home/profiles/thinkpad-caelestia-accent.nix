@@ -12,6 +12,8 @@
     hash = "sha256-97UMyOW3Dcjcru/Zvl7QfpKT+e0gT1gMllIMlYKRIEA=";
   };
   kvantum = "${pkgs.rose-pine-kvantum}/share/Kvantum/themes/rose-pine-iris";
+  ghosttyShader = ../../modules/programs/terminals/ghostty/shaders/cursor_frozen.glsl;
+  ghosttyShaderVersion = builtins.substring 0 8 (builtins.hashFile "sha256" ghosttyShader);
   spotifyAccent = "${stateHome}/caelestia/spotify-accent.json";
   hyprAccent = ''dofile("${./thinkpad-caelestia-hypr.lua}")'';
   updateAccent = pkgs.writeShellApplication {
@@ -48,10 +50,22 @@
 
       setting=""
       if [[ -n "$primary" ]]; then
-        setting="split-divider-color = #$primary"
+        # Ghostty reloads a custom shader only when its path changes.
+        shader="$state_home/ghostty/shaders/${ghosttyShaderVersion}-$primary.glsl"
+        red=$((16#''${primary:0:2}))
+        green=$((16#''${primary:2:2}))
+        blue=$((16#''${primary:4:2}))
+        shader_source=$(sed \
+          -e "s/^const vec4 TRAIL_COLOR = .*/const vec4 TRAIL_COLOR = vec4(vec3($red.0, $green.0, $blue.0) \/ 255.0, 1.0);/" \
+          -e 's/^const vec4 TRAIL_COLOR_ACCENT = .*/const vec4 TRAIL_COLOR_ACCENT = vec4(TRAIL_COLOR.rgb * 0.65, 1.0);/' \
+          ${ghosttyShader})
+        write_if_changed "$shader" "$shader_source"
+        setting="split-divider-color = #$primary
+      custom-shader =
+      custom-shader = $shader"
       fi
       write_if_changed "$state_home/ghostty/caelestia-accent.conf" "$setting"
-      divider_changed="$changed"
+      ghostty_changed="$changed"
 
       tabs_css=$(cat <<EOF
       tabbar { background-color: #191724; }
@@ -70,7 +84,7 @@
       EOF
       )
       write_if_changed "$state_home/ghostty/caelestia-tabs.css" "$tabs_css"
-      if [[ "$divider_changed" == true || "$changed" == true ]]; then
+      if [[ "$ghostty_changed" == true || "$changed" == true ]]; then
         # Reload the existing GTK instance without starting a new one.
         busctl --user --auto-start=no --timeout=3s call \
           com.mitchellh.ghostty /com/mitchellh/ghostty org.gtk.Actions Activate \
@@ -107,7 +121,36 @@
       if [[ -n "$primary" ]]; then
         on_primary=$(jq -er '.colours.onPrimary | strings | select(test("^[0-9a-fA-F]{6}$"))' "$scheme")
         on_accent="#$on_primary"
-        spotify_palette=$(jq -cn --arg accent "$accent" '{accent: $accent}')
+        # Match the Caelestia Spicetify surface roles. Ziro uses button-disabled
+        # for backgrounds, so use a surface tone for that role.
+        spotify_palette=$(jq -c '
+          .colours as $c | (.mode == "light") as $light
+          | {
+              text: $c.onSurface,
+              subtext: $c.onSurfaceVariant,
+              main: (if $light then $c.surface else $c.surfaceContainer end),
+              sidebar: (if $light then $c.surfaceContainer else $c.surface end),
+              card: (if $light then $c.surfaceContainer else $c.surfaceContainerHigh end),
+              player: $c.secondaryContainer,
+              shadow: $c.shadow,
+              highlight: $c.primary,
+              misc: $c.primary,
+              button: $c.primary,
+              "button-active": $c.primary,
+              "button-disabled": $c.surfaceContainerHigh,
+              "on-button": $c.onPrimary,
+              "highlight-elevated": $c.surfaceContainerHighest,
+              "main-elevated": $c.surfaceContainerHigh,
+              "notification-error": $c.error,
+              notification: $c.outline,
+              "selected-row": $c.onSurface,
+              "on-selected-row": $c.surface,
+              "tab-active": (if $light then $c.surfaceContainer else $c.surfaceContainerHigh end)
+            }
+          | if all(.[]; type == "string" and test("^[0-9a-fA-F]{6}$"))
+            then {accent: ("#" + $c.primary), colors: map_values("#" + .)}
+            else null end
+        ' "$scheme")
       fi
       write_if_changed "$state_home/caelestia/spotify-accent.json" "$spotify_palette"
 
