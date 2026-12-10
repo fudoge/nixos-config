@@ -11,10 +11,12 @@
     url = "https://raw.githubusercontent.com/rose-pine/zed/1446d31a2eec6bee627883d523ec63ef5c78ec9b/themes/rose-pine-moon.json";
     hash = "sha256-97UMyOW3Dcjcru/Zvl7QfpKT+e0gT1gMllIMlYKRIEA=";
   };
+  kvantum = "${pkgs.rose-pine-kvantum}/share/Kvantum/themes/rose-pine-iris";
+  spotifyAccent = "${stateHome}/caelestia/spotify-accent.json";
   hyprAccent = ''dofile("${./thinkpad-caelestia-hypr.lua}")'';
   updateAccent = pkgs.writeShellApplication {
     name = "caelestia-desktop-accent";
-    runtimeInputs = [pkgs.coreutils pkgs.hyprland pkgs.jq pkgs.systemd];
+    runtimeInputs = [pkgs.coreutils pkgs.gnugrep pkgs.gnused pkgs.hyprland pkgs.jq pkgs.systemd];
     text = ''
       state_home="''${XDG_STATE_HOME:-$HOME/.local/state}"
       config_home="''${XDG_CONFIG_HOME:-$HOME/.config}"
@@ -98,6 +100,61 @@
           end
       ' ${rosePineMoon})
       write_if_changed "$config_home/zed/themes/rose-pine-moon-caelestia.json" "$zed_theme"
+
+      accent="#''${primary:-c4a7e7}"
+      on_accent="#191724"
+      spotify_palette=null
+      if [[ -n "$primary" ]]; then
+        on_primary=$(jq -er '.colours.onPrimary | strings | select(test("^[0-9a-fA-F]{6}$"))' "$scheme")
+        on_accent="#$on_primary"
+        spotify_palette=$(jq -cn --arg accent "$accent" '{accent: $accent}')
+      fi
+      write_if_changed "$state_home/caelestia/spotify-accent.json" "$spotify_palette"
+
+      gtk_colors=$(cat <<EOF
+      @define-color theme_selected_bg_color $accent;
+      @define-color theme_selected_fg_color $on_accent;
+      @define-color accent_color $accent;
+      @define-color accent_bg_color $accent;
+      @define-color accent_fg_color $on_accent;
+      EOF
+      )
+      write_if_changed "$state_home/caelestia/gtk3-accent.css" "$gtk_colors"
+      write_if_changed "$state_home/caelestia/gtk4-accent.css" "$gtk_colors
+      :root {
+        --accent-color: $accent;
+        --accent-bg-color: $accent;
+        --accent-fg-color: $on_accent;
+      }"
+
+      qt_dir="$config_home/Kvantum/rose-pine-caelestia"
+      qt_theme=$(sed -E -e "s/#c4a7e7/$accent/gI" -e "s/^(highlight\.text\.color=).*/\1$on_accent/" \
+        ${kvantum}/rose-pine-iris.kvconfig)
+      write_if_changed "$qt_dir/rose-pine-caelestia.kvconfig" "$qt_theme"
+      qt_svg=$(sed "s/#c4a7e7/$accent/gI" ${kvantum}/rose-pine-iris.svg)
+      write_if_changed "$qt_dir/rose-pine-caelestia.svg" "$qt_svg"
+
+      obsidian_dir="$HOME/GitVault/.obsidian"
+      obsidian_snippet="$obsidian_dir/snippets/caelestia-accent.css"
+      obsidian_marker="/* Managed by the ThinkPad Caelestia palette. */"
+      if [[ -d "$obsidian_dir" && ! -L "$obsidian_snippet" ]] && { [[ ! -e "$obsidian_snippet" ]] || grep -Fxq "$obsidian_marker" "$obsidian_snippet"; }; then
+        write_if_changed "$obsidian_snippet" "$obsidian_marker
+      body.theme-dark {
+        --color-accent: $accent;
+        --color-accent-1: color-mix(in srgb, $accent 86%, white);
+        --color-accent-2: color-mix(in srgb, $accent 72%, white);
+        --interactive-accent: var(--color-accent);
+        --interactive-accent-hover: var(--color-accent-1);
+        --text-accent: var(--color-accent);
+        --text-accent-hover: var(--color-accent-1);
+        --text-on-accent: $on_accent;
+      }"
+      fi
+
+      write_if_changed "$state_home/caelestia/slack-colors.txt" "System navigation: #232136
+      Selected items: $accent
+      Presence indication: #9ccfb4
+      Notifications: #eb6f92"
     '';
   };
 in {
@@ -113,6 +170,32 @@ in {
   programs.zed-editor.userSettings.theme.dark = lib.mkForce zedThemeName;
   wayland.windowManager.hyprland.extraConfig = lib.mkAfter hyprAccent;
 
+  gtk = {
+    gtk3.extraCss = ''@import url("file://${stateHome}/caelestia/gtk3-accent.css");'';
+    gtk4.extraCss = ''@import url("file://${stateHome}/caelestia/gtk4-accent.css");'';
+  };
+
+  xdg.configFile."Kvantum/kvantum.kvconfig".source = lib.mkForce (pkgs.writeText "kvantum-caelestia.kvconfig" ''
+    [General]
+    theme=rose-pine-caelestia
+  '');
+
+  programs.spicetify = {
+    spotifyPackage = pkgs.spotify.overrideAttrs (old: {
+      postFixup =
+        (old.postFixup or "")
+        + ''
+          ln -s ${lib.escapeShellArg spotifyAccent} "$out/share/spotify/Apps/xpui/caelestia-accent.json"
+        '';
+    });
+    enabledExtensions = [
+      {
+        name = "caelestia-accent.js";
+        src = pkgs.writeTextDir "caelestia-accent.js" (builtins.readFile ./thinkpad-caelestia-spotify.js);
+      }
+    ];
+  };
+
   systemd.user.paths.caelestia-desktop-accent = {
     Unit.Description = "Watch the Caelestia palette for desktop accents";
     Path.PathChanged = "${stateHome}/caelestia/scheme.json";
@@ -121,7 +204,7 @@ in {
 
   systemd.user.services.caelestia-desktop-accent = {
     Unit = {
-      Description = "Update Ghostty, Hyprland and Zed accents from Caelestia";
+      Description = "Update desktop app accents from Caelestia";
       After = ["caelestia-desktop-accent.path"];
     };
     Service = {
