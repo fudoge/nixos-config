@@ -17,6 +17,21 @@
   ghosttyShader = ../../modules/programs/terminals/ghostty/shaders/cursor_frozen.glsl;
   ghosttyShaderVersion = builtins.substring 0 8 (builtins.hashFile "sha256" ghosttyShader);
   spotifyAccent = "${stateHome}/caelestia/spotify-accent.json";
+  wlogoutButtons = ["lock" "logout" "suspend" "hibernate" "reboot" "shutdown"];
+  wlogoutIcons = pkgs.runCommand "wlogout-symbolic-icons" {nativeBuildInputs = [pkgs.imagemagick];} ''
+    mkdir -p "$out"
+    for icon in ${lib.concatStringsSep " " wlogoutButtons}; do
+      magick "${config.programs.wlogout.package}/share/wlogout/icons/$icon.png" \
+        -channel RGB -evaluate set 0 +channel "PNG32:$out/$icon.symbolic.png"
+    done
+  '';
+  wlogoutIconCss =
+    lib.concatMapStringsSep "\n" (name: ''
+      window button#${name} {
+        background-image: -gtk-recolor(url("${wlogoutIcons}/${name}.symbolic.png"));
+      }
+    '')
+    wlogoutButtons;
   hyprAccent = ''dofile("${./thinkpad-caelestia-hypr.lua}")'';
   updateAccent = pkgs.writeShellApplication {
     name = "caelestia-desktop-accent";
@@ -162,17 +177,34 @@
       write_if_changed "$state_home/caelestia/spotify-accent.json" "$spotify_palette"
 
       wlogout_css=""
-      if [[ -n "$primary" ]]; then
-        wlogout_css="window button:hover, window button:focus {
-        color: $on_accent;
-        background-color: $accent;
+      if [[ -n "$primary" ]] && wlogout_colors=$(jq -er '
+        .colours | [.surface, .surfaceContainerHigh, .onSurface, .outlineVariant, .primaryContainer, .onPrimaryContainer]
+        | select(all(.[]; type == "string" and test("^[0-9a-fA-F]{6}$")))
+        | map("#" + .) | join(" ")
+      ' "$scheme"); then
+        read -r surface card text_color outline selected selected_text <<< "$wlogout_colors"
+        wlogout_css=$(cat <<EOF
+      window.background {
+        background-color: alpha(mix($surface, $accent, 0.07), 0.85);
+      }
+      window button {
+        color: $accent;
+        background-color: alpha(mix($card, $accent, 0.14), 0.96);
+        border-color: $outline;
+      }
+      window button label { color: $text_color; }
+      window button:hover, window button:focus {
+        color: $selected_text;
+        background-color: $selected;
         border-color: $accent;
+        box-shadow: inset 0 0 0 1px $accent;
       }
       window button:active {
-        color: $on_accent;
-        background-color: mix($accent, $on_accent, 0.10);
-        border-color: $accent;
-      }"
+        background-color: mix($selected, $surface, 0.16);
+      }
+      ${wlogoutIconCss}
+      EOF
+        )
       fi
       write_if_changed "$state_home/caelestia/wlogout-accent.css" "$wlogout_css"
 
