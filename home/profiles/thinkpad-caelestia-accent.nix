@@ -161,6 +161,21 @@
       fi
       write_if_changed "$state_home/caelestia/spotify-accent.json" "$spotify_palette"
 
+      wlogout_css=""
+      if [[ -n "$primary" ]]; then
+        wlogout_css="window button:hover, window button:focus {
+        color: $on_accent;
+        background-color: $accent;
+        border-color: $accent;
+      }
+      window button:active {
+        color: $on_accent;
+        background-color: mix($accent, $on_accent, 0.10);
+        border-color: $accent;
+      }"
+      fi
+      write_if_changed "$state_home/caelestia/wlogout-accent.css" "$wlogout_css"
+
       gtk_colors=$(cat <<EOF
       @define-color theme_selected_bg_color $accent;
       @define-color theme_selected_fg_color $on_accent;
@@ -242,6 +257,10 @@ in {
     gtk3.extraCss = ''@import url("file://${stateHome}/caelestia/gtk3-accent.css");'';
     gtk4.extraCss = ''@import url("file://${stateHome}/caelestia/gtk4-accent.css");'';
   };
+
+  programs.wlogout.style = lib.mkForce (lib.mkBefore ''
+    @import url("file://${stateHome}/caelestia/wlogout-accent.css");
+  '');
 
   xdg.configFile."Kvantum/kvantum.kvconfig".source = lib.mkForce (pkgs.writeText "kvantum-caelestia.kvconfig" ''
     [General]
