@@ -12,6 +12,8 @@
     hash = "sha256-97UMyOW3Dcjcru/Zvl7QfpKT+e0gT1gMllIMlYKRIEA=";
   };
   kvantum = "${pkgs.rose-pine-kvantum}/share/Kvantum/themes/rose-pine-iris";
+  kdeScheme = ../../modules/programs/kde/RosePine.colors;
+  dolphinConfig = builtins.readFile ../../modules/programs/kde/dolphinrc;
   ghosttyShader = ../../modules/programs/terminals/ghostty/shaders/cursor_frozen.glsl;
   ghosttyShaderVersion = builtins.substring 0 8 (builtins.hashFile "sha256" ghosttyShader);
   spotifyAccent = "${stateHome}/caelestia/spotify-accent.json";
@@ -38,6 +40,11 @@
           return 1
         fi
         changed=true
+      }
+
+      rgb_csv() {
+        local hex="$1"
+        printf '%d,%d,%d' "$((16#''${hex:0:2}))" "$((16#''${hex:2:2}))" "$((16#''${hex:4:2}))"
       }
 
       primary=""
@@ -162,7 +169,13 @@
       @define-color accent_fg_color $on_accent;
       EOF
       )
-      write_if_changed "$state_home/caelestia/gtk3-accent.css" "$gtk_colors"
+      # Rosé Pine GTK3 uses literal colors on selected view items.
+      write_if_changed "$state_home/caelestia/gtk3-accent.css" "$gtk_colors
+      treeview.view:selected, iconview.view:selected, .sidebar row:selected {
+        background-color: @theme_selected_bg_color;
+        background-image: none;
+        color: @theme_selected_fg_color;
+      }"
       write_if_changed "$state_home/caelestia/gtk4-accent.css" "$gtk_colors
       :root {
         --accent-color: $accent;
@@ -172,10 +185,22 @@
 
       qt_dir="$config_home/Kvantum/rose-pine-caelestia"
       qt_theme=$(sed -E -e "s/#c4a7e7/$accent/gI" -e "s/^(highlight\.text\.color=).*/\1$on_accent/" \
+        -e '/^\[ItemView\]$/,/^$/s/^(text\.toggle\.color=).*/\1#e0def4/' \
         ${kvantum}/rose-pine-iris.kvconfig)
       write_if_changed "$qt_dir/rose-pine-caelestia.kvconfig" "$qt_theme"
       qt_svg=$(sed "s/#c4a7e7/$accent/gI" ${kvantum}/rose-pine-iris.svg)
       write_if_changed "$qt_dir/rose-pine-caelestia.svg" "$qt_svg"
+
+      kde_accent=$(rgb_csv "''${accent#\#}")
+      kde_on_accent=$(rgb_csv "''${on_accent#\#}")
+      kde_palette=$(sed -E \
+        -e "s/^DecorationFocus=.*/DecorationFocus=$kde_accent/" \
+        -e "/^\[Colors:Selection\]$/,/^$/s/^Background(Normal|Alternate)=.*/Background\1=$kde_accent/" \
+        -e "/^\[Colors:Selection\]$/,/^$/s/^Foreground(Normal|Inactive)=.*/Foreground\1=$kde_on_accent/" \
+        -e 's/^Name=Rose Pine$/Name=Rosé Pine (Caelestia)/' \
+        -e 's/^ColorScheme=RosePine$/ColorScheme=RosePineCaelestia/' \
+        ${kdeScheme})
+      write_if_changed "$state_home/caelestia/RosePineCaelestia.colors" "$kde_palette"
 
       obsidian_dir="$HOME/GitVault/.obsidian"
       obsidian_snippet="$obsidian_dir/snippets/caelestia-accent.css"
@@ -222,6 +247,14 @@ in {
     [General]
     theme=rose-pine-caelestia
   '');
+  xdg.configFile."dolphinrc".source = lib.mkForce (pkgs.writeText "dolphinrc-caelestia" (dolphinConfig
+    + ''
+
+      [UiSettings]
+      ColorScheme=RosePineCaelestia
+    ''));
+  xdg.dataFile."color-schemes/RosePineCaelestia.colors".source =
+    config.lib.file.mkOutOfStoreSymlink "${stateHome}/caelestia/RosePineCaelestia.colors";
 
   programs.spicetify = {
     spotifyPackage = pkgs.spotify.overrideAttrs (old: {
