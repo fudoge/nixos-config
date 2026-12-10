@@ -18,7 +18,7 @@
     enableBtop = false;
     enableCava = false;
     enableChromium = false;
-    enableDiscord = false;
+    enableDiscord = true;
     enableFuzzel = false;
     enableHtop = false;
     enableHypr = false;
