@@ -3,6 +3,7 @@
     ../../modules/programs
     ../../modules/programs/app/opendisplay
     ../../modules/shell
+    ./thinkpad-caelestia-accent.nix
   ];
 
   home.username = username;
@@ -12,7 +13,7 @@
 
   catppuccin.autoEnable = false;
 
-  # Select Dynamic in the Caelestia launcher to preview the wallpaper palette in the shell.
+  # Select Dynamic in the Caelestia launcher to use the wallpaper palette.
   programs.caelestia.cli.settings.theme = {
     enableBtop = false;
     enableCava = false;
