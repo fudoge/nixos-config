@@ -56,6 +56,7 @@
     casks = [
       "anki"
       "antigravity"
+      "claude"
       "codex"
       "db-browser-for-sqlite"
       "firefox"
