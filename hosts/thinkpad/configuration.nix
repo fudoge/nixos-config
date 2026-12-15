@@ -315,7 +315,7 @@
     xournalpp
     audacity
     gimp
-    jetbrains.idea
+    intellij-idea
     kftray
 
     # YubiKey management (GUI and ykman CLI)
