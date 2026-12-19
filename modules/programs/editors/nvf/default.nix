@@ -273,6 +273,10 @@ in {
             enable = true;
             type = ["prettier"];
           };
+          extensions.render-markdown-nvim = {
+            enable = true;
+            setupOpts.anti_conceal.enabled = false;
+          };
         };
         yaml.enable = true;
         sql.enable = true;
