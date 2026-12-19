@@ -120,6 +120,55 @@
         ;
     };
 
+    mkDarwin = name: username:
+      nix-darwin.lib.darwinSystem {
+        system = "aarch64-darwin";
+
+        specialArgs = {
+          inherit inputs username;
+        };
+
+        modules = [
+          determinate.darwinModules.default
+          home-manager.darwinModules.home-manager
+          ./hosts/macbook/configuration.nix
+
+          {
+            nix.enable = false;
+            system.stateVersion = 5;
+
+            users.users.${username} = {
+              name = username;
+              home = "/Users/${username}";
+            };
+
+            home-manager.useGlobalPkgs = true;
+            home-manager.useUserPackages = true;
+
+            home-manager.extraSpecialArgs = {
+              inherit inputs username;
+              hostFeatures = mkHostFeatures {
+                inherit name;
+                platform = "darwin";
+                theme = "lumin";
+                isDarwin = true;
+                withGui = true;
+                withDesktopApps = false;
+                withInfraTools = true;
+              };
+              unstable = mkPkgs "aarch64-darwin" inputs.nixpkgs-unstable;
+            };
+
+            home-manager.users.${username}.imports = [
+              ./home/profiles/macbook.nix
+              catppuccin.homeModules.catppuccin
+            ];
+
+            home-manager.backupFileExtension = "flake-backup";
+          }
+        ];
+      };
+
     systems = [
       "x86_64-linux"
       "aarch64-darwin"
@@ -290,51 +339,9 @@
     };
 
     # 🍎 MacOS
-    darwinConfigurations.macbook = nix-darwin.lib.darwinSystem {
-      system = "aarch64-darwin";
-
-      specialArgs = {
-        inherit inputs username;
-      };
-
-      modules = [
-        determinate.darwinModules.default
-        home-manager.darwinModules.home-manager
-        ./hosts/macbook/configuration.nix
-
-        {
-          nix.enable = false;
-          system.stateVersion = 5;
-
-          users.users.${username} = {
-            name = username;
-            home = "/Users/${username}";
-          };
-
-          home-manager.useGlobalPkgs = true;
-          home-manager.useUserPackages = true;
-
-          home-manager.extraSpecialArgs = {
-            inherit inputs username;
-            hostFeatures = mkHostFeatures {
-              name = "macbook";
-              platform = "darwin";
-              isDarwin = true;
-              withGui = true;
-              withDesktopApps = false;
-              withInfraTools = true;
-            };
-            unstable = mkPkgs "aarch64-darwin" inputs.nixpkgs-unstable;
-          };
-
-          home-manager.users.${username}.imports = [
-            ./home/profiles/macbook.nix
-            catppuccin.homeModules.catppuccin
-          ];
-
-          home-manager.backupFileExtension = "flake-backup";
-        }
-      ];
+    darwinConfigurations = {
+      macbook = mkDarwin "macbook" username;
+      MacMini = mkDarwin "MacMini" "kangchaewoon";
     };
   };
 }

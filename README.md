@@ -34,10 +34,13 @@ curl --proto '=https' --tlsv1.2 -sSf -L https://install.determinate.systems/nix 
 ### Apply / rebuild
 
 ```bash
-./bootstrap.sh macbook
+./bootstrap.sh macbook  # chaewoon
+./bootstrap.sh MacMini  # kangchaewoon
 ```
 
-On macOS, `./bootstrap.sh` defaults to `macbook`. It uses the installed
+Both Macs share the same Darwin and Home Manager modules. Without an argument,
+`./bootstrap.sh` selects `MacMini` for `kangchaewoon` and `macbook` for other
+macOS users. It uses the installed
 `darwin-rebuild` when available and falls back to `nix run` for the first
 activation. It also raises sudo's soft file-descriptor limit to avoid the
 `Too many open files` error during Nix evaluation.

@@ -5,10 +5,10 @@ repo_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
 
 usage() {
   cat <<'EOF'
-Usage: ./bootstrap.sh [thinkpad|wsl|macbook]
+Usage: ./bootstrap.sh [thinkpad|wsl|macbook|MacMini]
 
 Rebuild the selected host from this repository. On macOS, the host defaults to
-macbook; on Linux, it defaults to the current hostname.
+MacMini for kangchaewoon and macbook otherwise. Linux uses the hostname.
 EOF
 }
 
@@ -24,8 +24,15 @@ fi
 
 case $(uname -s) in
   Darwin)
-    host=${1:-macbook}
-    if [[ $host != macbook ]]; then
+    host=${1:-}
+    if [[ -z $host ]]; then
+      if [[ $(id -un) == kangchaewoon ]]; then
+        host=MacMini
+      else
+        host=macbook
+      fi
+    fi
+    if [[ $host != macbook && $host != MacMini ]]; then
       printf 'Host %s is not a macOS configuration.\n' "$host" >&2
       exit 2
     fi
