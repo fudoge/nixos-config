@@ -28,21 +28,19 @@ in {
   environment.etc."codex/config.toml".source = (pkgs.formats.toml {}).generate "codex-system-config.toml" (
     settings
     // {
-      mcp_servers =
-        {
-          context7.url = "https://mcp.context7.com/mcp";
+      mcp_servers = {
+        context7.url = "https://mcp.context7.com/mcp";
 
-          terraform = {
-            command = lib.getExe pkgs.terraform-mcp-server;
-            args = ["stdio"];
-          };
-        }
-        // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
-          nixos = {
-            command = "${pkgs.uv}/bin/uvx";
-            args = ["mcp-nixos"];
-          };
+        terraform = {
+          command = lib.getExe pkgs.terraform-mcp-server;
+          args = ["stdio"];
         };
+
+        nixos = {
+          command = "${pkgs.uv}/bin/uvx";
+          args = ["mcp-nixos"];
+        };
+      };
     }
   );
 }
