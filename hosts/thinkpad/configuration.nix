@@ -152,6 +152,9 @@
   # Allow YubiKey smart-card features (such as PIV and OATH) to use PC/SC.
   services.pcscd.enable = true;
 
+  # Flatpak
+  services.flatpak.enable = true;
+
   # dbus
   services.dbus.enable = true;
   services.accounts-daemon.enable = true;
@@ -301,9 +304,7 @@
     obs-studio
     antigravity-ide
     slack
-    wine-wayland
     winetricks
-    bottles
     zoom-us
     krita
     filezilla

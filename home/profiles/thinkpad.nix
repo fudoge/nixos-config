@@ -11,6 +11,10 @@
 
   home.stateVersion = "26.11";
 
+  services.flatpak.packages = [
+    "com.usebottles.bottles"
+  ];
+
   catppuccin.autoEnable = false;
   programs.btop.settings.color_theme = "caelestia";
 

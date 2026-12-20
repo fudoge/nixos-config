@@ -177,6 +177,28 @@ hl.window_rule({
   center = true,
 })
 
+hl.window_rule({
+  name = "kakaotalk-float",
+  match = { initial_class = "^steam_proton$", initial_title = "^KakaoTalk$" },
+  float = true,
+})
+
+-- Chat windows share the main window's process, but their titles vary by chat.
+local function floatKakaoTalkChat(window)
+  if window.initial_class ~= "steam_proton" or window.initial_title == "KakaoTalk" or window.pid <= 0 then
+    return
+  end
+
+  for _, main in ipairs(hl.get_windows({ class = "steam_proton" })) do
+    if main.initial_title == "KakaoTalk" and main.pid == window.pid then
+      hl.dispatch(hl.dsp.window.float({ window = window, action = "set" }))
+      return
+    end
+  end
+end
+
+hl.on("window.open", floatKakaoTalkChat)
+
 -- Spotify
 hl.window_rule({
   match = { class = "^(spotify)$" },

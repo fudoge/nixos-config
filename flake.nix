@@ -61,6 +61,10 @@
       url = "github:Gerg-L/spicetify-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    nix-flatpak = {
+      url = "github:gmodena/nix-flatpak";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs = {
@@ -284,6 +288,7 @@
                 ./home/profiles/thinkpad.nix
                 catppuccin.homeModules.catppuccin
                 spicetify-nix.homeManagerModules.default
+                inputs.nix-flatpak.homeManagerModules.nix-flatpak
               ];
             };
           }
