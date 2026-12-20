@@ -184,20 +184,34 @@ hl.window_rule({
 })
 
 -- Chat windows share the main window's process, but their titles vary by chat.
-local function floatKakaoTalkChat(window)
-  if window.initial_class ~= "steam_proton" or window.initial_title == "KakaoTalk" or window.pid <= 0 then
-    return
+local function isKakaoTalkWindow(window)
+  if not window or window.initial_class ~= "steam_proton" or window.pid <= 0 then
+    return false
   end
 
   for _, main in ipairs(hl.get_windows({ class = "steam_proton" })) do
     if main.initial_title == "KakaoTalk" and main.pid == window.pid then
-      hl.dispatch(hl.dsp.window.float({ window = window, action = "set" }))
-      return
+      return true
     end
   end
+
+  return false
 end
 
-hl.on("window.open", floatKakaoTalkChat)
+hl.on("window.open", function(window)
+  if window.initial_title ~= "KakaoTalk" and isKakaoTalkWindow(window) then
+    hl.dispatch(hl.dsp.window.float({ window = window, action = "set" }))
+  end
+end)
+
+hl.bind("Hangul", function()
+  if not isKakaoTalkWindow(hl.get_active_window()) then
+    return { ok = false }
+  end
+
+  hl.dispatch(hl.dsp.exec_cmd("fcitx5-remote -t"))
+  return { ok = true }
+end, { auto_consuming = true, description = "Toggle Korean input in KakaoTalk" })
 
 -- Spotify
 hl.window_rule({

@@ -1,4 +1,9 @@
-{username, ...}: {
+{
+  lib,
+  pkgs,
+  username,
+  ...
+}: {
   imports = [
     ../../modules/programs
     ../../modules/programs/app/opendisplay
@@ -14,6 +19,17 @@
   services.flatpak.packages = [
     "com.usebottles.bottles"
   ];
+
+  xdg.dataFile."applications/kakaotalk.desktop".source = let
+    desktopEntry = pkgs.makeDesktopItem {
+      name = "kakaotalk";
+      desktopName = "카카오톡 (KakaoTalk)";
+      exec = "${lib.getExe pkgs.uwsm} app -- flatpak run --user --command=bottles-cli com.usebottles.bottles run -b KakaoTalk -p KakaoTalkUI";
+      icon = "3C1F_KakaoTalk.0";
+      terminal = false;
+      categories = ["Network" "InstantMessaging"];
+    };
+  in "${desktopEntry}/share/applications/kakaotalk.desktop";
 
   catppuccin.autoEnable = false;
   programs.btop.settings.color_theme = "caelestia";
@@ -42,6 +58,10 @@
     Type=Application
     Name=Fcitx 5
     Hidden=true
+  '';
+
+  xdg.configFile."fcitx5/conf/xcb.conf".text = ''
+    Allow Overriding System XKB Settings=False
   '';
 
   xdg.configFile."fcitx5/profile".text = ''
